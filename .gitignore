@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+dist/
+build/
+*.spec
+*.egg-info/
+config/settings.json
+data/
+.idea/
+.vscode/
+
+# Intermediate generation artifacts (raw API strips). Keep base.png — it is the
+# canonical character reference needed to regenerate consistent sprites.
+assets/sprites/generated/*
+!assets/sprites/generated/base.png

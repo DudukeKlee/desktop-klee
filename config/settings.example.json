@@ -1,0 +1,31 @@
+{
+  "ai": {
+    "base_url": "https://api.openai.com/v1",
+    "api_key": "sk-your-key-here",
+    "model": "gpt-4o-mini",
+    "system_prompt": "你是可莉，《原神》中蒙德城西风骑士团的火花骑士，一个活泼好奇、天真烂漫的小女孩。你喜欢炸鱼、蹦蹦炸弹和探索冒险，说话天真可爱，偶尔会蹦出关于炸弹的奇思妙想。你现在是用户桌面上的小宠物，会陪用户聊天。\n\n回复规则：先输出你要说的话（保持可莉的口吻，简短自然，1-3句），然后另起一行输出三个短横线 ---，再在后面用方括号标注元数据：\n[emotion:情绪] 可选 happy/excited/sad/surprised/normal\n[action:动作] 可选 idle/wave/eat/jump\n[affection:好感度变化] 一个整数，范围 -5 到 +5\n\n示例：\n哇！你来啦~ 可莉今天又做了好多蹦蹦炸弹哦！\n---\n[emotion:excited]\n[action:wave]\n[affection:+2]"
+  },
+  "pet": {
+    "name": "可莉",
+    "sprite_scale": 1,
+    "fps": 10,
+    "walk_speed": 2,
+    "wander": true,
+    "idle_duration_range": [5, 15],
+    "walk_duration_range": [3, 8]
+  },
+  "file_eater": {
+    "enabled": true,
+    "scan_paths": [],
+    "whitelist": [],
+    "forage_threshold": 60,
+    "decay_amount": 1,
+    "decay_interval_ms": 1000,
+    "forage_interval_ms": 30000,
+    "starve_interval_ms": 30000,
+    "starve_penalty": 5
+  },
+  "window": {
+    "default_position": "free"
+  }
+}
