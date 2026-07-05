@@ -1,13 +1,14 @@
 """Food judge: ask the LLM to taste a file's content and rate it.
 
-Runs on a background QThread (like LLMWorker) so the UI never blocks. The model
-returns strict JSON: a hunger restore amount, an affection delta, and a short
-in-character taste comment shown in the speech bubble.
+Runs on a background QThread (like LLMWorker) so the UI never blocks. The
+model returns strict JSON with three fields:
 
-Mapping the user's spec:
-- positive (praise / 夸奖 / 赞美): hunger +20~40, affection +1~3
-- neutral  (平淡):               hunger +10~20, affection  0
-- negative (辱骂 / 难吃):         hunger +5~10,  affection -1~3
+- `hunger`   : bonus on top of the base 20-hunger meal, in [-10, +5].
+- `affection`: relationship shift for this meal, in [-2, +2].
+- `comment`  : one short in-character taste line (<= 15 chars).
+
+Demo spec: only the first non-empty file in a forage cycle gets judged. Empty
+files never reach this worker at all.
 """
 from __future__ import annotations
 import json
@@ -18,21 +19,23 @@ from PyQt6.QtCore import QThread, pyqtSignal
 
 from ..utils.config import get_ai_config
 
+# The pet reads only the first N characters of the file — anything beyond is
+# ignored per spec (keeps prompt bounded, prevents huge attacks).
+MAX_CONTENT_CHARS = 40
+
 JUDGE_SYSTEM = (
-    "你是一只桌面宠物，正在『吃』一个文本文件。请以宠物的口吻品尝文件内容，"
-    "并严格只输出一个 JSON 对象，不要任何额外文字或代码块标记。字段：\n"
-    '  "hunger": 整数，本次回复的饥饿值（吃饱程度）。积极/夸奖内容给 20~40，'
-    "平淡内容给 10~20，消极/辱骂内容给 5~10。\n"
-    '  "affection": 整数好感度变化。积极 +1~+3，平淡 0，消极 -1~-3。\n'
-    '  "comment": 一句简短的点评味道的话，如「好好吃！」「一般般」「难吃！」，'
-    "带宠物口吻，不超过 15 字。\n"
-    "判定依据：内容是否在夸奖、赞美这只宠物，越积极给得越高。"
+    "你是一只桌面宠物，正在品尝一个食物文本。请以宠物的口吻品尝内容，"
+    "并只输出一个 JSON 对象，不要任何额外文字或代码块标记。字段：\n"
+    '  "hunger": 整数，本次内容在【基础 20 饱食度之上】的额外加成或惩罚。'
+    "范围 [-10, +5]。夸奖 / 味道诱人 +1~+5；平淡 0；辱骂 / 难吃 -1~-10。\n"
+    '  "affection": 整数好感度变化，范围 [-2, +2]。夸奖 +1~+2，平淡 0，辱骂 -1~-2。\n'
+    '  "comment": 一句 15 字以内的味道点评，例如「好好吃！」「一般般」「难吃！」。'
 )
 
 
 @dataclass
 class Judgement:
-    hunger: int
+    hunger: int      # delta on top of the base 20-hunger meal
     affection: int
     comment: str
 
@@ -43,7 +46,7 @@ def _clamp(v, lo, hi):
 
 def parse_judgement(raw: str) -> Judgement:
     """Extract the JSON object from the model output and clamp to spec ranges."""
-    fallback = Judgement(hunger=15, affection=0, comment="唔…")
+    fallback = Judgement(hunger=0, affection=0, comment="唔…")
     m = re.search(r"\{.*\}", raw or "", re.DOTALL)
     if not m:
         return fallback
@@ -52,8 +55,8 @@ def parse_judgement(raw: str) -> Judgement:
     except json.JSONDecodeError:
         return fallback
     return Judgement(
-        hunger=_clamp(data.get("hunger", 15), 5, 40),
-        affection=_clamp(data.get("affection", 0), -3, 3),
+        hunger=_clamp(data.get("hunger", 0), -10, 5),
+        affection=_clamp(data.get("affection", 0), -2, 2),
         comment=str(data.get("comment", "")).strip()[:30] or "唔…",
     )
 
@@ -67,7 +70,9 @@ class FoodJudgeWorker(QThread):
     def __init__(self, filename: str, content: str, parent=None):
         super().__init__(parent)
         self._filename = filename
-        self._content = content
+        # Truncate to the demo spec's 40-character budget. Everything past
+        # that is silently ignored.
+        self._content = (content or "")[:MAX_CONTENT_CHARS]
 
     def run(self):
         try:
@@ -82,7 +87,7 @@ class FoodJudgeWorker(QThread):
             self.failed.emit("未配置 api_key")
             return
 
-        user_msg = f"文件名：{self._filename}\n文件内容：\n{self._content[:1500]}"
+        user_msg = f"文件名：{self._filename}\n文件内容（最多 {MAX_CONTENT_CHARS} 字）：\n{self._content}"
         try:
             client = OpenAI(api_key=api_key,
                             base_url=cfg.get("base_url", "https://api.openai.com/v1"))

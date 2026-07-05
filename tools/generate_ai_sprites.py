@@ -71,14 +71,44 @@ STATES = {
         ],
     ),
     "eat": (
-        6,
-        "Expressive eating sequence: lift a treat, open wide, take a big bite, chew with puffed cheeks and a bobbing head, then swallow with a happy wiggle and satisfied smile.",
+        8,
+        "Calm, cute grilled-fish eating sequence: the pet quietly holds up a grilled fish on a stick, takes two neat bites with small chewing between them, then finishes with a soft satisfied smile. The motion is subtle and endearing — NOT a cartoon feast.",
         [
-            "Each frame must show a DISTINCT stage: (1) treat raised near mouth, (2) mouth open wide, (3) big bite down, (4) cheeks puffed mid-chew, (5) chewing with head bob, (6) swallow with a satisfied closed-eye smile.",
-            "Exaggerate the motion: open the mouth wide, puff the cheeks visibly, bob or tilt the head while chewing, and add a small happy body wiggle.",
-            "A small held treat is allowed but keep it attached to the hands; it should visibly shrink as it is eaten; no detached or floating food.",
+            "This is a SUBTLE, CUTE eating loop. Keep the whole body relatively still — feet stay planted, the torso only sways very slightly. The animation carries mainly through arm position, mouth shape, cheek puff, and the fish shrinking.",
+            "Frame breakdown (small, readable changes): (1) standing calmly, holding the grilled fish on a stick in front of the chest with both hands, small neutral smile. (2) fish raised gently to just below the mouth, small anticipatory smile. (3) mouth OPEN normally (not exaggerated) ready for the first bite, fish touching the lips. (4) FIRST bite: mouth closed on the fish, eyes softly closed, fish visibly missing a small chunk on top. (5) small chew: cheeks lightly puffed, tiny smile, fish still in hands. (6) mouth OPEN normally again for the second bite, fish now roughly half-eaten. (7) SECOND bite: mouth closed, eyes softly closed, only a small piece of fish left on the stick. (8) satisfied swallow: eyes closed in a soft closed-mouth smile, holding the mostly-empty stick, a tiny content look.",
+            "The prop is a GRILLED FISH ON A STICK (烤鱼): brown/orange grilled body, dark grill marks, wooden skewer visible through it. Fish visibly SHRINKS in small steps: full in 1-3, missing a chunk in 4-5, half-eaten in 6, small stub in 7, mostly-empty stick in 8.",
+            "DO NOT include ANY other prop, item, pet, mascot, sidekick, jumpy dumpty bomb rabbit, plushie, or floating object beside the pet. The ONLY objects allowed are the grilled fish on a stick and the empty stick.",
+            "Do NOT exaggerate: no tiptoes, no hops, no over-the-head trophy pose, no huge cheek bulges, no dramatic lunges. Keep feet planted on the SAME baseline in every frame.",
+            "Subtle secondary motion only: twintails and skirt may sway VERY slightly between frames — no wide flares.",
+            "All 8 poses share the SAME apparent body size and the SAME baseline (feet on one horizontal line in every frame).",
             "Keep the same character identity, palette, and proportions across all frames.",
-            "Do not draw speech bubbles, text, sparkles outside the silhouette, shadows, or floor.",
+            "Do not draw speech bubbles, text, sparkles, motion lines, floor, shadows, or scenery.",
+        ],
+    ),
+    "idle_turn": (
+        8,
+        "PLAYFUL twirling pirouette in place with lively secondary motion — not just a rotating mannequin. The pet SPINS on its toes with arms and skirt swinging, showing off, then lands back facing forward.",
+        [
+            "This is a DANCE-LIKE pirouette, not a mechanical rotation. Every frame has clearly different arm position, skirt shape, and hair position — never a stiff standing pose that just rotates.",
+            "Frame breakdown (each visibly dynamic): (1) FACING FORWARD, up on TIPTOES, both arms lifted slightly outward like starting a twirl, skirt just beginning to lift, small smile. (2) TURNING RIGHT ~45° with arms sweeping out to the sides, skirt flaring outward on the trailing side, twintails whipping opposite the turn, one foot pivoting on tiptoe. (3) RIGHT-SIDE PROFILE mid-spin, arms extended in a T-pose or one high one low, skirt fanned out horizontally by the spin, hair streaming behind, feet almost floating. (4) BACK 3/4 view: seen from behind-right, arms still spread, skirt SWIRLING and puffed out around the legs, twintails swinging wide, one heel lifted. (5) STRAIGHT BACK view mid-twirl, both arms lifted overhead in a ballerina pose, skirt at maximum flare like an opened flower, twintails flung outward. (6) BACK-LEFT 3/4: arms coming down from overhead, skirt still puffed, one leg extended slightly out mid-spin. (7) LEFT-SIDE PROFILE landing phase, arms lowering to sides, skirt settling but still swishing, feet flat again. (8) FACING FORWARD landing pose with a small curtsy or bow — one foot forward, arms out slightly to the sides, skirt hem still moving, cheerful smile.",
+            "SECONDARY MOTION is mandatory: skirt must visibly FLARE OUTWARD and settle across the arc, twintails must trail and whip opposite the spin direction, sleeves and beret's clover charm should also swing.",
+            "Arms must MOVE across frames — they should not stay in the same position twice. Match the emotion: playful, showing off.",
+            "The pet stays HORIZONTALLY CENTERED in its equal-width slot and does NOT drift left or right, but can lift off the baseline for the twirl (frames 3-5 clearly floating higher on tiptoes or airborne).",
+            "Keep the same character identity, palette, and proportions across all frames.",
+            "Do not draw motion lines, dust, sparkles, shadows, or scenery — the dynamic MOTION must come from body pose, hair, and skirt alone.",
+        ],
+    ),
+    "idle_look": (
+        8,
+        "PLAYFUL, LIVELY curious look-around: the pet reacts to something on the right, leans and peeks with the whole upper body, then reacts to something on the left the same way. Whole body engages — not just the head.",
+        [
+            "This is a REACTIVE animation, not a stiff mannequin turning its head. Torso leans, one hand shades eyes or points, shoulders shift, feet shuffle.",
+            "Frame breakdown (each visibly different): (1) FACING FORWARD, head straight, both hands relaxed at sides, feet flat, curious neutral expression — but the very start of interest (one eyebrow up). (2) HEARS SOMETHING to the RIGHT: head snaps right, eyes wide, one shoulder tilting toward that side, one foot starting to step. (3) LEANING FAR RIGHT to peek: whole upper body tilts right, one hand raised to shade eyes above forehead like scanning the horizon, opposite leg lifted onto tiptoe, twintails whipping right. (4) EASING BACK toward center: body upright again but still turned partly right, hand lowering, small pleased expression, feet flat. (5) HEARS SOMETHING to the LEFT: head snaps left with a surprised open-mouth, one hand pointing across the body to the left, opposite shoulder rising. (6) LEANING FAR LEFT to peek: whole upper body tilts left, hand shading eyes on the other side, tiptoeing on the opposite foot from frame 3, twintails whipping left. (7) EASING BACK toward center: body upright, hand lowering, a satisfied grin as if solving a mystery. (8) FACING FORWARD again with hands clasped in front, feet planted, HAPPY smile — clearly a payoff frame not a copy of frame 1.",
+            "SECONDARY MOTION is mandatory: twintails swing OPPOSITE the head/body direction in every peek frame; skirt hem swings with body lean; one heel visibly lifts off the ground in the two big peek frames (3 and 6).",
+            "Facial expressions must change: neutral curious → surprise → focused peek → pleased → surprise → focused peek → satisfied → happy grin.",
+            "The pet stays HORIZONTALLY CENTERED in its equal-width slot; body leans but the character's overall footprint stays within the slot.",
+            "Keep the same character identity, palette, and proportions across all frames.",
+            "Do not draw motion lines, dust, sparkles, shadows, or scenery — motion comes from body pose, arms, twintails, and skirt.",
         ],
     ),
     "disappear": (
@@ -126,6 +156,8 @@ Use the attached canonical base for identity.
 
 Output exactly {frames} full-body frames in one left-to-right row on flat pure {CHROMA}. Treat the row as {frames} invisible equal-width slots: one centered complete pose per slot, evenly spaced, with no overlap, clipping, empty slots, labels, or borders.
 
+STRICT SEPARATION RULE: leave a clear empty margin (roughly 10-20% of a slot's width) of pure {CHROMA} between every pair of adjacent poses. Never let two poses touch, overlap, or share silhouette. Never let one pose spill into the next slot. If a pose has a raised arm, extended prop, or trailing hair, keep it inside its own slot with room to spare.
+
 Identity: same pet in every frame: {PET_NOTES}. Preserve silhouette, face, proportions, markings, palette, material, style, and props.
 Style: {STYLE_CONTRACT}
 Animation continuity: keep apparent pet scale and baseline stable within the row unless the state itself intentionally changes vertical position. Move the pose within the slot instead of redrawing the pet larger or smaller frame to frame.
@@ -167,13 +199,14 @@ def generate_state(state: str, ref_b64: str, retries: int = 3) -> Path:
                     "n": 1,
                     "size": "1536x1024",
                     "quality": "high",
-                    "background": "transparent",
                     "image": {"type": "base64", "media_type": "image/png", "data": ref_b64},
                 },
                 timeout=300,
             )
             if response.status_code in (524, 502, 503, 429):
                 raise httpx.ReadTimeout(f"Server returned {response.status_code}")
+            if response.status_code >= 400:
+                print(f"  HTTP {response.status_code} body: {response.text[:800]}")
             response.raise_for_status()
 
             data = response.json()

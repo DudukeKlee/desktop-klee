@@ -1,6 +1,6 @@
 """Pet stats: affection and hunger, persisted to data/stats.json.
 
-- affection: starts 0, range [-100, 100]
+- affection: starts 50, range [-10, 100]
 - hunger:    starts 100 (100 = full, 0 = starving), range [0, 100]
 
 A QObject so the UI panel can react to `changed` signals. Values are clamped
@@ -13,7 +13,8 @@ from PyQt6.QtCore import QObject, pyqtSignal
 
 from ..utils.paths import get_data_path
 
-AFFECTION_MIN, AFFECTION_MAX = -100, 100
+AFFECTION_MIN, AFFECTION_MAX = -10, 100
+AFFECTION_DEFAULT = 50
 HUNGER_MIN, HUNGER_MAX = 0, 100
 
 
@@ -26,7 +27,7 @@ class PetStats(QObject):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self._affection = 0
+        self._affection = AFFECTION_DEFAULT
         self._hunger = HUNGER_MAX
         self._load()
 
@@ -67,7 +68,7 @@ class PetStats(QObject):
         try:
             with open(self._path(), "r", encoding="utf-8") as f:
                 data = json.load(f)
-            self._affection = _clamp(data.get("affection", 0), AFFECTION_MIN, AFFECTION_MAX)
+            self._affection = _clamp(data.get("affection", AFFECTION_DEFAULT), AFFECTION_MIN, AFFECTION_MAX)
             self._hunger = _clamp(data.get("hunger", HUNGER_MAX), HUNGER_MIN, HUNGER_MAX)
         except (OSError, json.JSONDecodeError):
             pass  # keep defaults

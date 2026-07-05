@@ -8,12 +8,26 @@ dist/
 build/
 *.spec
 *.egg-info/
+
+# User's live config (may contain real API keys) and runtime state
 config/settings.json
 data/
+
+# Editor / IDE / tooling
 .idea/
 .vscode/
+.claude/
 
 # Intermediate generation artifacts (raw API strips). Keep base.png — it is the
 # canonical character reference needed to regenerate consistent sprites.
 assets/sprites/generated/*
 !assets/sprites/generated/base.png
+
+# Local sprite backups made during regeneration experiments
+assets/sprites/processed.bak*/
+assets/sprites/processed/*.bak*
+assets/sprites/processed/**/*.bak*
+
+# OS
+.DS_Store
+Thumbs.db

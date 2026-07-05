@@ -56,3 +56,14 @@ def get_data_path() -> Path:
     data = root / "data"
     data.mkdir(exist_ok=True)
     return data
+
+
+def get_trash_path() -> Path:
+    """Project-local recycle bin for files the pet has eaten.
+
+    Per demo spec, eaten files go here rather than the system recycle bin so
+    the user can recover them without leaving the project.
+    """
+    trash = get_data_path() / "trash"
+    trash.mkdir(exist_ok=True)
+    return trash

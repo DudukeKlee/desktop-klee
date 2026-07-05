@@ -23,8 +23,10 @@ OUTPUT_DIR = Path(__file__).parent.parent / "assets" / "sprites" / "processed"
 # strip name -> expected frame count
 STRIPS = {
     "idle": 8,
+    "idle_turn": 8,
+    "idle_look": 8,
     "run_right": 8,
-    "eat": 6,
+    "eat": 8,
     "disappear": 8,
     "appear": 8,
 }
@@ -99,6 +101,31 @@ def find_content_runs(cols: list[int], threshold: int = 2, min_gap: int = 8) -> 
     return runs
 
 
+def split_run_at_valleys(cols: list[int], run: tuple[int, int], splits: int) -> list[tuple[int, int]]:
+    """Split a single wide run into `splits` sub-runs at the lowest-occupancy
+    columns. Useful when two adjacent poses touch and become one run."""
+    x0, x1 = run
+    if splits <= 1 or x1 - x0 < splits * 4:
+        return [run]
+    # Score each interior column by (low occupancy + distance from nearest cut so far).
+    slot = (x1 - x0) / splits
+    cuts = []
+    for k in range(1, splits):
+        ideal = int(x0 + k * slot)
+        # Look for the local minimum in a window around the ideal cut point.
+        window = max(3, int(slot * 0.25))
+        lo = max(x0 + 1, ideal - window)
+        hi = min(x1 - 1, ideal + window)
+        best_x, best_c = ideal, cols[ideal] if 0 <= ideal < len(cols) else 999
+        for x in range(lo, hi + 1):
+            if x < len(cols) and cols[x] < best_c:
+                best_c = cols[x]
+                best_x = x
+        cuts.append(best_x)
+    edges = [x0] + cuts + [x1]
+    return [(edges[i], edges[i + 1]) for i in range(splits)]
+
+
 def vertical_bounds(img: QImage, x0: int, x1: int):
     """Top and bottom of content in column range."""
     h = img.height()
@@ -160,12 +187,41 @@ def process_strip(name: str, frame_count: int):
     else:
         cols = column_occupancy(img)
         runs = find_content_runs(cols)
-        if len(runs) != frame_count:
-            print(f"  WARNING {name}: detected {len(runs)} characters, expected {frame_count}")
-            # Continue anyway with what we found
+        if len(runs) < frame_count:
+            # Some adjacent poses touched and got merged into fewer runs than
+            # expected. Split the widest runs at their occupancy valleys until
+            # the count matches.
+            print(f"  WARNING {name}: detected {len(runs)} runs, splitting the widest to reach {frame_count}")
+            runs = list(runs)
+            while len(runs) < frame_count:
+                # Find the widest run and split it in two at a valley.
+                widest_i = max(range(len(runs)), key=lambda i: runs[i][1] - runs[i][0])
+                sub = split_run_at_valleys(cols, runs[widest_i], 2)
+                if len(sub) < 2:
+                    break  # can't split further
+                runs = runs[:widest_i] + sub + runs[widest_i + 1:]
+            if len(runs) < frame_count:
+                # As a last resort fall back to equal-width slotting.
+                print(f"  WARNING {name}: valley-split reached {len(runs)}, falling back to equal slots")
+                first_x = next((x for x, c in enumerate(cols) if c > 2), 0)
+                last_x = next((x for x in range(len(cols) - 1, -1, -1) if cols[x] > 2), W - 1)
+                span = last_x - first_x + 1
+                slot = span / frame_count
+                runs = [
+                    (int(first_x + i * slot), int(first_x + (i + 1) * slot))
+                    for i in range(frame_count)
+                ]
+        elif len(runs) > frame_count:
+            print(f"  WARNING {name}: detected {len(runs)} runs, expected {frame_count} — keeping first {frame_count}")
+            runs = runs[:frame_count]
         # Build per-character bounding boxes
         boxes = []
         for (x0, x1) in runs:
+            # Tighten horizontally to actual content within the slot so
+            # adjacent poses don't crowd the neighbouring frame.
+            hb = horizontal_bounds(img, x0, x1)
+            if hb is not None:
+                x0, x1 = hb
             vb = vertical_bounds(img, x0, x1)
             if vb is None:
                 continue

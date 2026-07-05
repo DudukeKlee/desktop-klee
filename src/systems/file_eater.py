@@ -1,13 +1,18 @@
 """File eater: find and safely remove edible files from the desktop.
 
 Edible = a .txt file under MAX_SIZE bytes whose name contains the keyword
-(default "食物"). Deletion goes to the system recycle bin via send2trash so it
-is recoverable — eating a file is destructive, so we never hard-delete.
+(default "食物"). Deletion goes to a project-local "trash" folder under
+`data/trash/` (demo spec) so the user can recover eaten files without
+leaving the project.
 """
 from __future__ import annotations
 import os
+import shutil
+import time
 from dataclasses import dataclass
 from pathlib import Path
+
+from ..utils.paths import get_trash_path
 
 MAX_SIZE = 2048  # 2 KB
 KEYWORD = "食物"
@@ -70,13 +75,19 @@ def read_food(path: Path) -> FoodFile:
 
 
 def consume(path: Path) -> bool:
-    """Move the file to the recycle bin. Returns True on success."""
+    """Move the eaten file to the project-local trash folder.
+
+    On name collision, append a compact timestamp before the suffix so nothing
+    is silently overwritten. Falls back to False on any I/O error (the caller
+    keeps the pet fed but leaves the file alone).
+    """
     try:
-        from send2trash import send2trash
-        send2trash(str(path))
+        trash = get_trash_path()
+        target = trash / path.name
+        if target.exists():
+            ts = time.strftime("%Y%m%d-%H%M%S")
+            target = trash / f"{path.stem}.{ts}{path.suffix}"
+        shutil.move(str(path), str(target))
         return True
-    except ImportError:
-        # No send2trash available: do NOT hard-delete; refuse instead.
-        return False
     except OSError:
         return False

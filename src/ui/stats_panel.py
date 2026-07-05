@@ -62,7 +62,7 @@ class StatsPanel(QWidget):
     def _refresh(self):
         self._label.setText(
             f"好感度 {self._stats.affection:>4} / 100\n"
-            f"饥饿值 {self._stats.hunger:>4} / 100"
+            f"饱食度 {self._stats.hunger:>4} / 100"
         )
         self.adjustSize()
         self._reposition()

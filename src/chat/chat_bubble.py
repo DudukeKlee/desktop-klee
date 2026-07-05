@@ -14,7 +14,7 @@ from .speech_bubble import SpeechBubble
 from .chat_input import ChatInput
 from ..utils.config import get_ai_config, get_pet_config
 
-MAX_HISTORY_TURNS = 10  # keep last N user+assistant pairs for context
+MAX_HISTORY_MESSAGES = 20  # demo spec: 20 messages of chat context total
 
 
 class ChatController(QObject):
@@ -22,12 +22,13 @@ class ChatController(QObject):
 
     response_ready = pyqtSignal(object)  # ParsedResponse
 
-    def __init__(self, parent=None):
+    def __init__(self, stats=None, parent=None):
         super().__init__(parent)
         self._history: list[dict] = []
         self._worker: LLMWorker | None = None
         self._streaming_text = ""
         self._pending_user = ""
+        self._stats = stats  # PetStats, for affection-tier prompt selection
 
         self._pet_name = get_pet_config().get("name", "宠物")
 
@@ -37,6 +38,10 @@ class ChatController(QObject):
         self._input = ChatInput()
         self._input.set_title(self._pet_name)
         self._input.send_message.connect(self._on_user_send)
+
+    def attach_stats(self, stats):
+        """Late-bind PetStats so the controller can pick affection-tier prompts."""
+        self._stats = stats
 
     # --- Public API used by PetWindow ---
 
@@ -78,8 +83,17 @@ class ChatController(QObject):
         self._bubble.set_text("…")
 
         cfg = get_ai_config()
-        messages = build_messages(cfg.get("system_prompt", ""), self._history, text)
-        self._pending_user = text
+        # Pick the affection-tier prompt from the AI config (or the built-in
+        # fallback) so the pet's tone tracks the relationship.
+        from .prompts import select_prompt
+        affection = self._stats.affection if self._stats is not None else 50
+        system_prompt = select_prompt(cfg, affection)
+        # Append the current affection as JSON to the user message, so the
+        # model can factor the relationship into its reply.
+        import json as _json
+        augmented = f"{text}\n{_json.dumps({'affection': affection})}"
+        messages = build_messages(system_prompt, self._history, augmented)
+        self._pending_user = text  # store the user's original text in history
         self._streaming_text = ""
 
         self._worker = LLMWorker(messages, self)
@@ -99,8 +113,8 @@ class ChatController(QObject):
 
         self._history.append({"role": "user", "content": self._pending_user})
         self._history.append({"role": "assistant", "content": parsed.text})
-        if len(self._history) > MAX_HISTORY_TURNS * 2:
-            self._history = self._history[-MAX_HISTORY_TURNS * 2:]
+        if len(self._history) > MAX_HISTORY_MESSAGES:
+            self._history = self._history[-MAX_HISTORY_MESSAGES:]
 
         self._input.set_busy(False)
         self.response_ready.emit(parsed)

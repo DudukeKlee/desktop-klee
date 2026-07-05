@@ -41,6 +41,10 @@ class PetWindow(QWidget):
 
     def _setup_feeding(self):
         self._stats = PetStats(self)
+        # ChatController was created before stats existed; hand them in now so
+        # the affection-tier prompt selector has a source.
+        if hasattr(self, "_chat"):
+            self._chat.attach_stats(self._stats)
         self._panel = StatsPanel(self._stats)
         self._panel.follow(self.x(), self.y(), self.width())
         self._panel.show()
@@ -113,6 +117,16 @@ class PetWindow(QWidget):
         self._walk_timer.timeout.connect(self._walk_step)
         self._walk_timer.setInterval(30)
 
+        # Special-idle ticker: every 30s, 50% chance the pet plays either
+        # idle_turn or idle_look (spec). Only fires while the pet is in the
+        # plain idle state; walk / eat / teleport suppress it.
+        self._special_idle_timer = QTimer(self)
+        self._special_idle_timer.setInterval(
+            int(self._config.get("special_idle_interval_ms", 30000))
+        )
+        self._special_idle_timer.timeout.connect(self._maybe_special_idle)
+        self._special_idle_timer.start()
+
         self._play_animation("idle")
         if self._wander:
             self._schedule_next_switch()
@@ -128,6 +142,9 @@ class PetWindow(QWidget):
         self._goto_target = None
         self._goto_callback = None
         self._goto_anim = None
+
+        # Teleport (disappear -> jump -> appear) state
+        self._teleport_pending = None  # (target_x, target_y, callback)
 
     def _schedule_next_switch(self):
         if self._state == PetState.IDLE:
@@ -199,6 +216,49 @@ class PetWindow(QWidget):
         self._state = PetState.WALKING
         self._goto_timer.start()
 
+    def teleport_to(self, target_x: int, target_y: int, on_arrive):
+        """Long-distance move: play disappear, snap position, play appear.
+
+        Target is in physical pixels (same convention as walk_to). The
+        callback runs once the appear animation ends.
+        """
+        from PyQt6.QtWidgets import QApplication
+        ratio = QApplication.primaryScreen().devicePixelRatio()
+        if ratio and ratio != 1.0:
+            target_x = int(target_x / ratio)
+            target_y = int(target_y / ratio)
+        tx = int(target_x - self.width() // 2)
+        ty = int(target_y - self.height())
+
+        # Pause wandering/walking while teleporting.
+        self._state_timer.stop()
+        self._walk_timer.stop()
+        self._goto_timer.stop()
+
+        # If the disappear/appear sprites are missing, degrade to an instant jump.
+        if "disappear" not in self._anim_frames or "appear" not in self._anim_frames:
+            self.move(tx, ty)
+            self._notify_chat_follow()
+            self._state = PetState.IDLE
+            self._play_animation("idle")
+            if on_arrive:
+                on_arrive()
+            return
+
+        self._teleport_pending = (tx, ty, on_arrive)
+        self._state = PetState.EATING  # borrow "busy" state so wander won't fire
+        self._play_animation("disappear")
+
+    def screen_distance(self, target_x: int, target_y: int) -> int:
+        """Return the horizontal pixel distance from the pet to a physical
+        target point (in logical pixels)."""
+        from PyQt6.QtWidgets import QApplication
+        ratio = QApplication.primaryScreen().devicePixelRatio()
+        if ratio and ratio != 1.0:
+            target_x = int(target_x / ratio)
+        pet_center_x = self.x() + self.width() // 2
+        return abs(target_x - pet_center_x)
+
     def _goto_step(self):
         if self._goto_target is None:
             self._goto_timer.stop()
@@ -238,10 +298,44 @@ class PetWindow(QWidget):
         self.update()
 
     def _on_animation_finished(self, name: str):
-        # When a one-shot animation (e.g. eat) ends, return to idle
+        # When a one-shot animation ends, drive the appropriate follow-up.
         if name == "eat":
             self._state = PetState.IDLE
             self._play_animation("idle")
+        elif name in ("idle_turn", "idle_look"):
+            # A special idle just finished; return to the base loop.
+            self._play_animation("idle")
+        elif name == "disappear" and self._teleport_pending is not None:
+            # Snap to the target and start the appear animation.
+            tx, ty, _cb = self._teleport_pending
+            self.move(tx, ty)
+            self._notify_chat_follow()
+            self._play_animation("appear")
+        elif name == "appear" and self._teleport_pending is not None:
+            _tx, _ty, cb = self._teleport_pending
+            self._teleport_pending = None
+            self._state = PetState.IDLE
+            self._play_animation("idle")
+            if cb:
+                cb()
+
+    def _maybe_special_idle(self):
+        """Every 30s: if plain-idle and free, 50% chance to play a special idle."""
+        if self._state != PetState.IDLE:
+            return
+        # Suppress while an errand / teleport is in-flight.
+        if self._goto_timer.isActive() or self._teleport_pending is not None:
+            return
+        # Only fire when the currently playing animation is the base idle loop
+        # — don't interrupt an ongoing special idle or one-shot.
+        if self._animator.current_animation_name != "idle":
+            return
+        if random.random() >= 0.5:
+            return
+        candidates = [n for n in ("idle_turn", "idle_look") if n in self._anim_frames]
+        if not candidates:
+            return
+        self._play_animation(random.choice(candidates))
 
     def _feed(self):
         """Trigger the eating animation."""
