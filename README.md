@@ -1,10 +1,17 @@
 # desktop-klee · 可莉桌宠
 
+[![CI](https://github.com/DudukeKlee/desktop-klee/actions/workflows/ci.yml/badge.svg)](https://github.com/DudukeKlee/desktop-klee/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/DudukeKlee/desktop-klee?display_name=tag)](https://github.com/DudukeKlee/desktop-klee/releases)
+
+> **English overview** — `desktop-klee` is a Windows-first, local-first desktop-pet and desktop-agent architecture example. It combines a hand-written sprite animation state machine, persistent affection/hunger state, desktop-file interaction, and an OpenAI-compatible streaming chat layer. The provider and character assets are replaceable, so the code can be adapted beyond the bundled Klee demo.
+
 > Repo: <https://github.com/DudukeKlee/desktop-klee>
 
 一个跑在 Windows 桌面上的**像素桌宠 demo**：透明置顶窗口里的可莉会走路、发呆、看你放到桌面上的"食物"文本、饿了自己走过去吃、闲了转圈发呆，双击她还能用 LLM 聊天，聊天口吻会随好感度在**六个档位**间切换。
 
-![demo](assets/sprites/processed/idle.png)
+![sprite preview](assets/sprites/processed/idle.png)
+
+*The image above is a bundled sprite preview, not a full desktop screenshot. A runtime screenshot will be added after a reproducible Windows capture workflow is available.*
 
 Python 3.10+ / PyQt6。项目 demo 展示为主，功能覆盖：像素动画系统 · 好感度 & 饱食度数值 · 桌面文件觅食 · LLM 品尝 & 分级对话 · 传送 / 走路两档移动。
 
@@ -71,6 +78,8 @@ pip install -r requirements.txt
 ```
 
 如果没配 API key，桌宠依然能跑（走路、动画、觅食、饥饿系统都是本地逻辑），只是双击聊天会提示未配置、食物 LLM 品尝也会退化为基础 +20 无 buff。
+
+> 安全边界、桌面文件读取范围、LLM 输入限制和 `data/trash/` 行为见 [SECURITY.md](SECURITY.md)。
 
 ### 3. 启动
 
@@ -187,6 +196,13 @@ tools/
 代码：MIT，见 [LICENSE](LICENSE)。
 
 素材（`assets/sprites/`）里的可莉像素图是用图像模型生成的《原神》同人素材（角色 © miHoYo/HoYoverse），**不在 MIT 覆盖范围内**。要 fork 做别的用途，请把 sprite 替换成你自己的美术资源。
+
+## 参与维护
+
+- 开发环境、测试命令和 Pull Request 约定见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- 近期计划见 [ROADMAP.md](ROADMAP.md)。
+- 公开指标基线和记录方法见 [METRICS.md](METRICS.md)。
+- 版本变更见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 
